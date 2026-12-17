@@ -46,6 +46,11 @@ text.vl{fill:var(--acc);font-weight:bold}
 .out td,.out th{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid var(--line);font-weight:normal}
 .out th{color:var(--mut)}
 .err{color:var(--src);font-weight:bold}
+.ebox{border:1px solid var(--src);border-left-width:6px;border-radius:6px;padding:8px 12px;margin:0 0 10px;color:var(--src);background:color-mix(in srgb,var(--src) 8%,var(--card))}
+.ebox strong{display:block}
+.ebox span{display:block;color:var(--mut);font-size:.88rem;margin-top:2px}
+.ok{border:1px solid var(--acc);border-left-width:6px;border-radius:6px;padding:8px 12px;margin:0 0 10px;color:var(--acc);font-weight:bold}
+.eri{fill:none;stroke:var(--src);stroke-width:3}
 .hint{color:var(--mut);font-size:.85rem;margin-top:8px}
 </style>
 </head>
@@ -75,6 +80,7 @@ let edges = {};          // "x,y|x,y" -> {type:'wire'|'R'|'V', value, flip}
 let grounds = new Set(); // "x,y"
 let sel = null;          // selected edge key
 let selG = null;         // selected ground point (for moving it)
+let errPts = new Set();  // points ringed in red after a failed check
 let result = null;       // last solve result (for grid labels)
 
 const pk = (x, y) => x + ',' + y;
@@ -200,6 +206,59 @@ function solve() {
   return { nodes, branches, labels, warnings, gndPts };
 }
 
+// ===== VALIDATION: every problem is reported on its own =====
+function validate() {
+  const errs = [];
+  const par = {};
+  const find = k => (par[k] === undefined ? (par[k] = k) : par[k] === k ? k : (par[k] = find(par[k])));
+  const union = (a, b) => { par[find(a)] = find(b); };
+  const comps = [];
+  const used = new Set();
+  for (const k in edges) {
+    const [a, b] = k.split('|'); find(a); find(b); used.add(a); used.add(b);
+    if (edges[k].type === 'wire') union(a, b); else comps.push({ c: edges[k], a, b });
+  }
+  if (!comps.length) return [{ msg: 'Error: Circuit is empty.', detail: 'Place a voltage source and resistors, then press Run.' }];
+  const label = c => (c.type === 'R' ? 'Resistor' : 'Voltage source');
+  const live = [...grounds].filter(p => used.has(p));
+  live.forEach(p => union(p, live[0]));
+  const gr = live.length ? find(live[0]) : null;
+  const cnt = {}, firstPt = {};   // part terminals per node, and one point of each node
+  comps.forEach(m => [m.a, m.b].forEach(p => { const r = find(p); cnt[r] = (cnt[r] || 0) + 1; if (!firstPt[r]) firstPt[r] = p; }));
+  const groundHasPart = gr !== null && cnt[gr] > 0;
+
+  // 1. Shorted source: + and - terminals are the same node
+  comps.forEach(m => {
+    if (m.c.type === 'V' && find(m.a) === find(m.b))
+      errs.push({ msg: 'Error: Shorted Voltage Source detected.', detail: 'The + and − terminals of the source at point ' + m.a + ' are wired together.', pt: m.a });
+  });
+
+  // 2. Floating node: has two or more part terminals but no path to ground
+  if (groundHasPart) {
+    const adj = {};
+    comps.forEach(m => { const x = find(m.a), y = find(m.b); (adj[x] = adj[x] || []).push(y); (adj[y] = adj[y] || []).push(x); });
+    const seen = new Set([gr]), st = [gr];
+    while (st.length) for (const n of adj[st.pop()] || []) if (!seen.has(n)) { seen.add(n); st.push(n); }
+    Object.keys(cnt).forEach(r => {
+      if (cnt[r] >= 2 && !seen.has(r))
+        errs.push({ msg: 'Error: Floating Node detected.', detail: 'The node at point ' + firstPt[r] + ' has no path to ground (it is in a separate loop).', pt: firstPt[r] });
+    });
+  }
+
+  // 3. Missing wire: a part terminal that touches nothing else
+  comps.forEach(m => [m.a, m.b].forEach(p => {
+    const r = find(p);
+    if (cnt[r] === 1 && r !== gr)
+      errs.push({ msg: 'Error: Missing Wire detected.', detail: label(m.c) + ' terminal at point ' + p + ' is not connected to anything. Add a wire.', pt: p });
+  }));
+
+  // other problems, also reported separately
+  if (!grounds.size) errs.push({ msg: 'Error: No ground placed.', detail: 'Pick the Ground tool and click a grid point on your circuit.' });
+  else if (!groundHasPart) errs.push({ msg: 'Error: Ground is not connected to the circuit.', detail: 'Select the ground, then click a point that a wire or part touches.', pt: [...grounds][0] });
+  comps.forEach(m => { if (m.c.type === 'R' && !(m.c.value > 0)) errs.push({ msg: 'Error: Resistor value must be greater than 0.', detail: 'Resistor at point ' + m.a + '.', pt: m.a }); });
+  return errs;
+}
+
 // ===== FORMATTING =====
 const num = v => (Math.abs(v) < 1e-12 ? '0' : String(+v.toPrecision(5)));
 function eng(v, unit) {
@@ -247,6 +306,7 @@ function render() {
     const p = pk(x, y), [X, Y] = px(p);
     const onGnd = result && result.gndPts.includes(p);
     h += `<circle class='${onGnd ? 'gnet' : 'pt'}' cx='${X}' cy='${Y}' r='${onGnd ? 5 : 3.5}'/>`;
+    if (errPts.has(p)) h += `<circle class='eri' cx='${X}' cy='${Y}' r='11'/>`;
     if (grounds.has(p)) {
       const on = p === selG ? ' sel' : '';
       h += `<path class='gnd${on}' d='M${X} ${Y}V${Y + 12}M${X - 14} ${Y + 12}H${X + 14}M${X - 9} ${Y + 18}H${X + 9}M${X - 4} ${Y + 24}H${X + 4}'/>`;
@@ -280,7 +340,7 @@ function renderPanel() {
   if (f) f.onclick = () => { c.flip = !c.flip; invalidate(); };
 }
 
-function invalidate() { result = null; render(); }
+function invalidate() { result = null; errPts = new Set(); render(); }
 
 // ===== INTERACTION =====
 document.getElementById('bar').addEventListener('click', e => {
@@ -318,6 +378,13 @@ svg.addEventListener('click', e => {
 
 document.getElementById('run').onclick = () => {
   const out = document.getElementById('out');
+  const errs = validate();   // all problems, each shown in its own box
+  errPts = new Set(errs.map(e => e.pt).filter(Boolean));
+  if (errs.length) {
+    result = null;
+    out.innerHTML = errs.map(e => `<div class='ebox' role='alert'><strong>${e.msg}</strong>${e.detail ? `<span>${e.detail}</span>` : ''}</div>`).join('');
+    render(); return;
+  }
   try {
     result = solve();
     const rows = result.branches.map(b => {
@@ -325,7 +392,7 @@ document.getElementById('run').onclick = () => {
       const name = b.kind === 'R' ? `Resistor ${eng(b.value, 'Ω')}` : `Source ${eng(b.value, 'V')}`;
       return `<tr><td>${name}</td><td>${num(b.vd)} V</td><td>${num(b.i)} A (${num(b.i * 1000)} mA)</td><td>${dir}</td><td>${num(b.pw)} W</td></tr>`;
     }).join('');
-    out.innerHTML = result.warnings.map(w => `<div class='warn'>${w}</div>`).join('') + `<h2>Node voltages</h2><table>${result.nodes.map(n => `<tr><td>${n.name}</td><td>${num(n.v)} V</td></tr>`).join('')}</table>` +
+    out.innerHTML = `<div class='ok'>Circuit is valid. Ready to simulate.</div>` + result.warnings.map(w => `<div class='warn'>${w}</div>`).join('') + `<h2>Node voltages</h2><table>${result.nodes.map(n => `<tr><td>${n.name}</td><td>${num(n.v)} V</td></tr>`).join('')}</table>` +
       `<h2>Branch currents</h2><table><tr><th>Part</th><th>Voltage</th><th>Current</th><th>Direction</th><th>Power</th></tr>${rows}</table>` +
       `<div class="hint">Source power is negative when it delivers energy.</div>`;
   } catch (err) {
