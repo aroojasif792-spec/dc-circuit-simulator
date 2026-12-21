@@ -226,11 +226,12 @@ function validate() {
   const cnt = {}, firstPt = {};   // part terminals per node, and one point of each node
   comps.forEach(m => [m.a, m.b].forEach(p => { const r = find(p); cnt[r] = (cnt[r] || 0) + 1; if (!firstPt[r]) firstPt[r] = p; }));
   const groundHasPart = gr !== null && cnt[gr] > 0;
+  const loose = [];   // unconnected terminals and floating nodes, shown as one message
 
   // 1. Shorted source: + and - terminals are the same node
   comps.forEach(m => {
     if (m.c.type === 'V' && find(m.a) === find(m.b))
-      errs.push({ msg: 'Error: Shorted Voltage Source detected.', detail: 'The + and − terminals of the source at point ' + m.a + ' are wired together.', pt: m.a });
+      errs.push({ msg: 'The voltage source is short-circuited. Please check the wire connections.', detail: 'The + and − terminals of the source at point ' + m.a + ' are wired together.', pt: m.a });
   });
 
   // 2. Floating node: has two or more part terminals but no path to ground
@@ -241,7 +242,7 @@ function validate() {
     while (st.length) for (const n of adj[st.pop()] || []) if (!seen.has(n)) { seen.add(n); st.push(n); }
     Object.keys(cnt).forEach(r => {
       if (cnt[r] >= 2 && !seen.has(r))
-        errs.push({ msg: 'Error: Floating Node detected.', detail: 'The node at point ' + firstPt[r] + ' has no path to ground (it is in a separate loop).', pt: firstPt[r] });
+        loose.push({ pt: firstPt[r], why: 'the node at point ' + firstPt[r] + ' has no path to ground' });
     });
   }
 
@@ -249,13 +250,16 @@ function validate() {
   comps.forEach(m => [m.a, m.b].forEach(p => {
     const r = find(p);
     if (cnt[r] === 1 && r !== gr)
-      errs.push({ msg: 'Error: Missing Wire detected.', detail: label(m.c) + ' terminal at point ' + p + ' is not connected to anything. Add a wire.', pt: p });
+      loose.push({ pt: p, why: label(m.c).toLowerCase() + ' terminal at point ' + p + ' is not connected to anything' });
   }));
 
+  if (loose.length) errs.push({ msg: 'An unconnected resistor terminal was detected. Please connect both terminals properly.', detail: 'Found: ' + loose.map(l => l.why).join('; ') + '.', pts: loose.map(l => l.pt) });
+
   // other problems, also reported separately
-  if (!grounds.size) errs.push({ msg: 'Error: No ground placed.', detail: 'Pick the Ground tool and click a grid point on your circuit.' });
-  else if (!groundHasPart) errs.push({ msg: 'Error: Ground is not connected to the circuit.', detail: 'Select the ground, then click a point that a wire or part touches.', pt: [...grounds][0] });
+  if (!grounds.size) errs.push({ msg: 'Ground connection is missing. Please add a ground before simulation.', detail: 'Pick the Ground tool and click a grid point on your circuit.' });
+  else if (!groundHasPart) errs.push({ msg: 'Ground connection is missing. Please add a ground before simulation.', detail: 'A ground is placed, but no wire or part touches it. Select the ground, then click a point that a wire or part touches.', pt: [...grounds][0] });
   comps.forEach(m => { if (m.c.type === 'R' && !(m.c.value > 0)) errs.push({ msg: 'Error: Resistor value must be greater than 0.', detail: 'Resistor at point ' + m.a + '.', pt: m.a }); });
+  comps.forEach(m => { if (m.c.type === 'V' && !isFinite(m.c.value)) errs.push({ msg: 'Error: Voltage source value must be a number.', detail: 'Source at point ' + m.a + '.', pt: m.a }); });
   return errs;
 }
 
@@ -378,8 +382,9 @@ svg.addEventListener('click', e => {
 
 document.getElementById('run').onclick = () => {
   const out = document.getElementById('out');
-  const errs = validate();   // all problems, each shown in its own box
-  errPts = new Set(errs.map(e => e.pt).filter(Boolean));
+  let errs;
+  try { errs = validate(); } catch (e) { errs = [{ msg: 'The circuit could not be checked. Please check the wire connections.' }]; }
+  errPts = new Set(errs.flatMap(e => e.pts || (e.pt ? [e.pt] : [])));
   if (errs.length) {
     result = null;
     out.innerHTML = errs.map(e => `<div class='ebox' role='alert'><strong>${e.msg}</strong>${e.detail ? `<span>${e.detail}</span>` : ''}</div>`).join('');
@@ -387,6 +392,8 @@ document.getElementById('run').onclick = () => {
   }
   try {
     result = solve();
+    if (!result.nodes.every(n => isFinite(n.v)) || !result.branches.every(b => isFinite(b.i)))
+      throw 'The circuit could not be solved. Please check the wire connections.';
     const rows = result.branches.map(b => {
       const dir = b.kind === 'R' ? `${b.from} → ${b.to}` : `out of + (${b.from})`;
       const name = b.kind === 'R' ? `Resistor ${eng(b.value, 'Ω')}` : `Source ${eng(b.value, 'V')}`;
