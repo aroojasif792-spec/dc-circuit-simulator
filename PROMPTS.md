@@ -68,8 +68,10 @@ Make sure all three error conditions are tested independently and work correctly
 
 RESULT :
 
-My simulator now detects the errors and displays separate messages for each problem.
-WORKING SUCCESSFULLY 
+My simulator now detects the errors but only  displays messages for missing wire. and shorted source. 
+Which is WORKING SUCCESSFULLY.
+changes needed.
+
 
 ## PROMPT 4 :
 
@@ -93,6 +95,7 @@ Requirements:
 - Show the error message clearly inside the Result block, not outside it.
 
 RESULT :
+NOW;
 Successfully updated and tested the error-handling system. All three circuit errors — Missing Ground, Floating Node, and Shorted Source — are now detected separately and display their own clear error messages. The error messages appear correctly inside the Result block. The simulator also prevents invalid calculations, NaN values, and crashes. All changes were implemented and working successfully.
 
 STATUS:
