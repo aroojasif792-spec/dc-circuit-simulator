@@ -8,8 +8,10 @@ I built a DC circuit simulator web app using AI. It runs successfully in the bro
 
 STATUS :
   Working successfully
+
   
 PROMPT 2:
+
 Make the Ground component fully functional in my existing DC Circuit Simulator website using HTML, CSS, and JavaScript.
 
 Requirements:
@@ -36,3 +38,35 @@ Important:
 
 RESULT: 
 Ground added successfully and it worked well
+
+
+PROPMT 3 :
+
+Update the circuit validation system so that each circuit problem displays its own separate error message instead of combining all errors into one general message.
+
+Implement the following behavior:
+
+1. Shorted Source: If the positive and negative terminals of a DC voltage source are directly connected, display: "Error: Shorted Voltage Source detected."
+
+2. Floating Node: If a node is not electrically connected to the ground or the rest of the circuit, display: "Error: Floating Node detected."
+
+3. Missing Wire: If a component terminal is not properly connected because a wire is missing, display: "Error: Missing Wire detected."
+
+Requirements:
+
+- Detect each error independently.
+- If multiple problems exist, display each error separately.
+- Show errors in separate messages or alert boxes.
+- Use clear red error messages with appropriate spacing.
+- Do not combine different errors into one message.
+- Do not stop checking after detecting the first error.
+- Keep the existing circuit simulator design and functionality unchanged.
+- Only show an error when its specific condition is detected.
+- If there are no errors, display "Circuit is valid. Ready to simulate."
+
+Make sure all three error conditions are tested independently and work correctly.
+
+RESULT :
+
+My simulator now detects the errors and displays separate messages for each problem.
+WORKING SUCCESSFULLY 
