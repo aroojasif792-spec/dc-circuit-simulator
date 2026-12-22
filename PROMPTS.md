@@ -42,39 +42,6 @@ Ground added successfully and it worked well
 
 ## PROPMT 3 :
 
-Update the circuit validation system so that each circuit problem displays its own separate error message instead of combining all errors into one general message.
-
-Implement the following behavior:
-
-1. Shorted Source: If the positive and negative terminals of a DC voltage source are directly connected, display: "Error: Shorted Voltage Source detected."
-
-2. Floating Node: If a node is not electrically connected to the ground or the rest of the circuit, display: "Error: Floating Node detected."
-
-3. Missing Wire: If a component terminal is not properly connected because a wire is missing, display: "Error: Missing Wire detected."
-
-Requirements:
-
-- Detect each error independently.
-- If multiple problems exist, display each error separately.
-- Show errors in separate messages or alert boxes.
-- Use clear red error messages with appropriate spacing.
-- Do not combine different errors into one message.
-- Do not stop checking after detecting the first error.
-- Keep the existing circuit simulator design and functionality unchanged.
-- Only show an error when its specific condition is detected.
-- If there are no errors, display "Circuit is valid. Ready to simulate."
-
-Make sure all three error conditions are tested independently and work correctly.
-
-RESULT :
-
-My simulator now detects the errors but only  displays messages for missing wire. and shorted source. 
-Which is WORKING SUCCESSFULLY.
-changes needed.
-
-
-## PROMPT 4 :
-
 Update the error-handling system in my existing DC Circuit Simulator.
 
 Detect these three circuit errors separately:
@@ -100,3 +67,5 @@ Successfully updated and tested the error-handling system. All three circuit err
 
 STATUS:
 All changes were implemented and working successfully.
+
+
