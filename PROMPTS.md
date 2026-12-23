@@ -68,4 +68,92 @@ Successfully updated and tested the error-handling system. All three circuit err
 STATUS:
 All changes were implemented and working successfully.
 
+## PROMPT 4 :
 
+Update Existing DC Circuit Simulator
+
+I already have an existing DC Circuit Simulator website. The Circuit Solver (Section 3) and Simulation Messages (Section 6) are already implemented and working.
+
+IMPORTANT: Do not rebuild the project from scratch. Do not remove, rewrite, or damage my existing solver or simulation messages.
+
+1. Complete the Schematic Editor
+
+Check the existing editor and implement or improve any missing functionality:
+
+- Place resistors, DC voltage sources, switches and ground.
+- Connect components using wires.
+- Move and rotate components.
+- Delete components.
+- Undo and redo.
+- Edit component values.
+- Save and load circuits.
+- reload circuit 
+
+2. Add Zoom Controls
+
+Add these controls near the circuit grid:
+
+- (+) Zoom In.
+- (−) Zoom Out.
+- Show current zoom percentage.
+- Reset Zoom button.
+- Allow panning around the grid.
+- Maintain correct alignment of all components and wires.
+- Zoom must not change actual circuit coordinates or connections.
+
+3. Preserve Existing Circuit Solver
+
+Keep the existing nodal analysis solver (G × V = I).
+
+Do not change its working calculations or existing error detection unless a genuine bug is found.
+
+4. Add Two New Features
+
+A. Power Table
+
+- Show voltage, current and power for every component.
+- Identify power supplied and consumed.
+- Update after successful simulation.
+
+B. Ammeter and Voltmeter
+
+- Add functional ammeter and voltmeter instruments.
+- Measure current through a selected branch.
+- Measure voltage between selected nodes.
+- Display actual calculated readings.
+
+5. Preserve Existing Simulation Messages
+
+Keep all existing messages and their current display location.
+The results panel must continue displaying validation errors and successful simulation results.
+
+6. Testing
+
+Test all new features without breaking existing functionality.
+
+Verify:
+
+- Zoom In and Zoom Out work.
+- Reset Zoom restores the original view.
+- Components and wires stay aligned.
+- Panning works.
+- Power Table displays correct results.
+- Ammeter and voltmeter display correct measurements.
+- Existing solver and error messages still work.
+
+Final Instruction :
+
+First inspect my existing HTML, CSS and JavaScript files. Understand the current project structure before making changes.
+Modify only the necessary code. Preserve my existing design, working features, component positions, and solver.
+Do not provide incomplete code or placeholder buttons. Implement and test the actual functionality.
+
+
+ Result: 
+         
+          Successful
+
+I tested every single button and feature of the DC Circuit Simulator. All buttons are working properly as expected. Zoom, rotation, wiring, undo, redo, save and load functions work correctly. The circuit solver, Power Table, Ammeter and Voltmeter produce accurate results. 
+
+Final Status:
+              
+               All features tested and working successfully.
