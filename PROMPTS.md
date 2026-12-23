@@ -7,7 +7,7 @@ RESULT :
 I built a DC circuit simulator web app using AI. It runs successfully in the browser. I can place a voltage source, resistors, wires and a ground on the grid, set their values, and press Run to get the node voltages and branch currents.
 
 STATUS :
-  Working successfully
+     Working successfully
 
   
 ## PROMPT 2:
@@ -37,7 +37,7 @@ Important:
 - Test it with a simple DC source and two resistors in series.
 
 RESULT: 
-Ground added successfully and it worked well
+      Ground added successfully and it worked well
 
 
 ## PROPMT 3 :
@@ -62,11 +62,11 @@ Requirements:
 - Show the error message clearly inside the Result block, not outside it.
 
 RESULT :
-NOW;
+
 Successfully updated and tested the error-handling system. All three circuit errors — Missing Ground, Floating Node, and Shorted Source — are now detected separately and display their own clear error messages. The error messages appear correctly inside the Result block. The simulator also prevents invalid calculations, NaN values, and crashes. All changes were implemented and working successfully.
 
 STATUS:
-All changes were implemented and working successfully.
+       All changes were implemented and working successfully.
 
 ## PROMPT 4 :
 
