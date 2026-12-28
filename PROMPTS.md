@@ -379,3 +379,43 @@ Final Goal: Make the DC Circuit Simulator look modern, professional, spacious, a
 
 RESULT :
     Successfully added Light Mode and Dark Mode with smooth theme switching. The dark theme now features a black background with small, symmetrical green grid dots. Expanded the circuit workspace and improved component spacing. Voltage, resistor, ammeter, and voltmeter readings are now cleaner and easier to understand. Current flow is clearly represented with separate animations, keeping the circuit organized and professional. All existing features and calculations remain functional.
+
+
+## PROMPT 11 :
+Update the DC Circuit Simulator webpage layout only.
+
+I want the webpage arranged exactly like the first reference picture:
+
+1. Left side – Circuit Workspace: Display the circuit grid on the left side with plenty of space to build large circuits. Keep the grid, wires, components, zoom controls, and circuit editing features unchanged.
+
+2. Middle – Components Panel: Place the Components panel immediately to the right of the circuit workspace.
+
+3. Right side – Readings/Results Panel: Place the Readings panel immediately next to the Components panel, on its right side.
+
+Important layout requirement:
+
+- Circuit Workspace, Components, and Readings must appear side by side in one horizontal row.
+- Components and Readings must be next to each other, not stacked vertically.
+- Make proper use of the available screen width.
+- Keep all panels clearly visible without unnecessary scrolling.
+- Give the circuit workspace the largest amount of horizontal space.
+- Make the components and readings panels appropriately sized.
+
+IMPORTANT:
+
+- Keep the existing Light Mode and Dark Mode.
+- Preserve the current dark-mode appearance, including green grid dots and black background.
+- Do not remove, redesign, or break any existing buttons, tools, calculations, circuit symbols, or simulation features.
+- Do not change the circuit-solving logic or readings.
+- Make the layout responsive for different screen sizes.
+
+Final goal: Make the webpage look like the FIRST reference picture in terms of arrangement, while keeping all the new features from the latest version. Only fix the layout. Do not rebuild the website.
+
+RESULT :
+
+The layout was successfully rearranged. The circuit workspace, Components panel, and Readings panel are now side by side. All existing features, calculations, and Light/Dark modes are working properly without changes.
+
+
+## STATUS :
+
+      WORKING SUCCESSFULLY 
