@@ -203,3 +203,62 @@ RESULT :
      Current flow animation was added successfully. Coloured moving dots clearly show the direction of current flow. Animation speed changes according to current magnitude, and live voltage and current labels update correctly. Open switches stop current flow, while closed switches allow animation to resume. All features work smoothly.
 
 
+## PROMPT 7 :
+
+Prompt: Current Source + Check My Answer Mode + Visual Design Improvements
+
+Upgrade my existing DC Circuit Simulator with the following features. Keep all existing functionality working correctly.
+
+1. Current Source Component
+
+- Add a fully functional DC Current Source component in the component toolbar.
+- Allow users to place, move, rotate, edit and delete the current source.
+- Allow users to set its current value in amperes (A or mA).
+- Display a proper current source schematic symbol (circle with an arrow inside).
+- Clearly show the current direction using an arrow.
+- Include the current source in nodal analysis and circuit calculations.
+- Display correct node voltages and branch currents after simulation.
+- Ensure the current source works correctly with resistors, voltage sources, switches and ground.
+
+2. Check My Answer Mode
+
+Create a separate interactive Check My Answer mode for students.
+
+- Allow students to enter their predicted node voltages and branch currents.
+- Add a button labelled "Check My Answer".
+- Compare student answers with the actual calculated simulation results.
+- Show correct answers with a green checkmark.
+- Highlight incorrect answers clearly and show the correct values.
+- Accept small calculation differences using a reasonable tolerance.
+- Display the final score, such as 4/5 correct.
+- Add a Reset button to try again.
+- Do not reveal the correct answers before the student submits their attempt.
+
+3. Improve Visual Design
+
+Make the entire simulator clean, modern, professional and easy to understand.
+
+- Use clear and realistic electrical schematic symbols instead of ordinary boxes.
+- Improve the circuit grid with visible connection points.
+- Make wires, components and labels easy to see.
+- Use consistent colours for voltage, current, ground and selected components.
+- Make voltage and current values readable and properly positioned.
+- Improve toolbar buttons with clear icons and labels.
+- Highlight selected components and active tools.
+- Improve spacing, alignment, font sizes and contrast.
+- Make the simulation results panel organized and easy to read.
+- Make the interface responsive for laptop and mobile screens.
+
+4. Important Requirements
+
+- Do not remove or break any existing buttons or features.
+- Do not replace working functionality with visual-only elements.
+- Ensure every new button performs its actual function.
+- Test current source calculations, Check My Answer mode and visual interactions.
+- Keep the existing HTML, CSS and JavaScript structure where possible.
+
+Final goal: Make the simulator look like a professional electrical engineering simulation tool while remaining simple and understandable for students.
+
+RESULT :
+
+Successfully added the DC Current Source with working controls and circuit calculations. Check My Answer mode now compares student answers and displays scores with clear feedback. The visual design has also been improved with clearer symbols, labels, colours, and an organized layout. All existing features continue to work properly.
