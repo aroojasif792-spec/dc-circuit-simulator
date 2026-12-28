@@ -180,16 +180,24 @@ function solve() {
     if (c.type === 'R') {
       if (!(c.value > 0)) throw 'Resistor values must be greater than 0.';
       const gv = 1 / c.value;
-      add(ia, ia, gv); add(ib, ib, gv); add(ia, ib, -gv); add(ib, ia, -gv);
+      if (!c.open) { add(ia, ia, gv); add(ib, ib, gv); add(ia, ib, -gv); add(ib, ia, -gv); }   // an open switch stamps nothing: a true open circuit
     } else {
       if (c.flip) [a, b] = [b, a];            // a = + terminal
       const ip = ix(a), im = ix(b), row = n + s;
       add(ip, row, 1); add(im, row, -1);       // unknown current leaves + into source
       add(row, ip, 1); add(row, im, -1);       // V+ - V- = value
       A[row][N] = c.value;
+      if (c.sw && ip === im) A[row][row] = 1;   // closed switch across one node: no current
       srcIndex[k] = row; s++;
     }
   }
+
+  // nodes cut off from ground by an open switch form islands; a tiny leak to ground makes them solve to 0 V
+  const adjS = {};
+  comps.forEach(([k, c]) => { if (c.open) return; const [a, b] = k.split('|').map(q => find(q)); (adjS[a] = adjS[a] || []).push(b); (adjS[b] = adjS[b] || []).push(a); });
+  const reach = new Set([gr]), stk = [gr];
+  while (stk.length) for (const m of adjS[stk.pop()] || []) if (!reach.has(m)) { reach.add(m); stk.push(m); }
+  roots.forEach(r => { if (!reach.has(r)) A[idx[r]][idx[r]] += 1e-9; });
 
   // 3. Gaussian elimination with partial pivoting
   for (let i = 0; i < N; i++) {
@@ -213,9 +221,10 @@ function solve() {
   const branches = comps.map(([k, c]) => {
     const [a, b] = k.split('|');
     if (c.type === 'R') {
-      const va = volt(a), vb = volt(b), i = (va - vb) / c.value;
+      const va = volt(a), vb = volt(b), i = c.open ? 0 : (va - vb) / c.value;
       return { k, label: 'R' + k, kind: 'R', value: c.value, from: names[find(a)], to: names[find(b)], vd: va - vb, i, pw: i * i * c.value };
     }
+    if (c.sw) return { k, kind: 'R', value: 0, from: names[find(a)], to: names[find(b)], vd: 0, i: x[srcIndex[k]], pw: 0 };   // closed switch: 0 V across it
     const [pp, mm] = c.flip ? [b, a] : [a, b];
     const i = -x[srcIndex[k]]; // current delivered out of the + terminal
     return { k, kind: 'V', value: c.value, from: names[find(pp)], to: names[find(mm)], vd: volt(pp) - volt(mm), i, pw: -c.value * i };
@@ -245,7 +254,7 @@ function validate() {
     if (edges[k].type === 'wire') union(a, b); else comps.push({ c: edges[k], a, b });
   }
   if (!comps.length) return [{ msg: 'Error: Circuit is empty.', detail: 'Place a voltage source and resistors, then press Run.' }];
-  const label = c => (c.type === 'R' ? 'Resistor' : 'Voltage source');
+  const label = c => (c.sw ? 'Switch' : c.type === 'R' ? 'Resistor' : 'Voltage source');
   const live = [...grounds].filter(p => used.has(p));
   live.forEach(p => union(p, live[0]));
   const gr = live.length ? find(live[0]) : null;
@@ -256,7 +265,7 @@ function validate() {
 
   // 1. Shorted source: + and - terminals are the same node
   comps.forEach(m => {
-    if (m.c.type === 'V' && find(m.a) === find(m.b))
+    if (m.c.type === 'V' && !m.c.sw && find(m.a) === find(m.b))
       errs.push({ msg: 'The voltage source is short-circuited. Please check the wire connections.', detail: 'The + and − terminals of the source at point ' + m.a + ' are wired together.', pt: m.a });
   });
 
@@ -290,7 +299,7 @@ function validate() {
 }
 
 // ===== FORMATTING =====
-const num = v => (Math.abs(v) < 1e-12 ? '0' : String(+v.toPrecision(5)));
+const num = v => (Math.abs(v) < 1e-9 ? '0' : String(+v.toPrecision(5)));   // anything below a nano-unit is shown as 0
 function eng(v, unit) {
   const a = Math.abs(v);
   if (a >= 1e6) return num(v / 1e6) + ' M' + unit;
@@ -442,7 +451,7 @@ document.getElementById('run').onclick = () => {
       const dir = b.kind === 'R' ? `${b.from} → ${b.to}` : `out of + (${b.from})`;
       const sw = edges[b.k] && edges[b.k].type === 'S';
       const name = lbl(b.k) + ' ' + (sw ? (edges[b.k].closed === false ? 'Switch (open)' : 'Switch (closed)') : b.kind === 'R' ? `Resistor ${eng(b.value, 'Ω')}` : `Source ${eng(b.value, 'V')}`);
-      return `<tr><td>${name}</td><td>${num(b.vd)} V</td><td>${num(b.i)} A (${num(b.i * 1000)} mA)</td><td>${dir}</td><td>${num(b.pw)} W</td></tr>`;
+      return `<tr><td>${name}</td><td>${num(b.vd)} V</td><td>${num(b.i)} A (${num(Math.abs(b.i) < 1e-9 ? 0 : b.i * 1000)} mA)</td><td>${dir}</td><td>${num(b.pw)} W</td></tr>`;
     }).join('');
     out.innerHTML = `<div class='ok'>Circuit is valid. Ready to simulate.</div>` + result.warnings.map(w => `<div class='warn'>${w}</div>`).join('') + `<h2>Node voltages</h2><table>${result.nodes.map(n => `<tr><td>${n.name}</td><td>${num(n.v)} V</td></tr>`).join('')}</table>` +
       `<h2>Branch currents</h2><table><tr><th>Part</th><th>Voltage</th><th>Current</th><th>Direction</th><th>Power</th></tr>${rows}</table>` +
@@ -464,7 +473,7 @@ function note(t) { $$('msg').textContent = t; }
 // closed switch = tiny resistor, open switch = huge resistor, so the solver and the checks run unchanged
 function effective() {
   const o = {};
-  for (const k in edges) { const c = edges[k]; o[k] = c.type === 'S' ? { type: 'R', value: c.closed === false ? 1e14 : 1e-4 } : c; }
+  for (const k in edges) { const c = edges[k]; o[k] = c.type === 'S' ? (c.closed === false ? { type: 'R', value: 1e14, open: true, sw: true } : { type: 'V', value: 0, sw: true }) : c; }
   return o;
 }
 function idAll() {   // stable names R1, R2, V1, S1 ... kept when parts move
@@ -561,7 +570,7 @@ function renderInst() {
   if (ammeter && !edges[ammeter]) ammeter = null;
   const br = k => result && result.branches.find(b => b.k === k);
   let a = 'Ammeter: choose the Ammeter tool, then click a part.';
-  if (ammeter) { const b = br(ammeter); a = `<b>Ammeter ${lbl(ammeter)}:</b> ` + (b ? `${num(b.i * 1000)} mA (${num(b.i)} A), ${b.kind === 'R' ? 'flowing ' + b.from + ' → ' + b.to : 'delivered out of its + terminal'}` : 'press Run to read'); }
+  if (ammeter) { const b = br(ammeter); a = `<b>Ammeter ${lbl(ammeter)}:</b> ` + (b ? `${num(Math.abs(b.i) < 1e-9 ? 0 : b.i * 1000)} mA (${num(b.i)} A), ${b.kind === 'R' ? 'flowing ' + b.from + ' → ' + b.to : 'delivered out of its + terminal'}` : 'press Run to read'); }
   let v = 'Voltmeter: choose the Voltmeter tool, then click point + and point −.';
   if (probes.length) {
     const [p, q] = probes; v = `<b>Voltmeter:</b> + at (${p}), ` + (q ? `− at (${q}): ` : '− not placed yet');
