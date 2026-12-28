@@ -321,3 +321,61 @@ RESULT :
       
 STATUS:
    Working successfully 
+
+## PROMPT 10 :
+
+Project: DC Circuit Simulator – UI Improvements and Light/Dark Mode
+
+Improve my existing DC Circuit Simulator webpage. All components, buttons, calculations, and functionality are already implemented. Do not rebuild the website or remove any existing features. Only make the following improvements:
+
+1. Light Mode and Dark Mode
+
+- Add a Light Mode / Dark Mode toggle button.
+- Light Mode should keep the existing clean, bright appearance.
+- Dark Mode should have a nearly completely black background.
+- In Dark Mode, make all grid dots bright green.
+- Use clearly visible text, component symbols, wires, and readings with suitable contrasting colours.
+- Ensure all panels, buttons, circuit labels, and readings adapt to the selected theme.
+- Remember the selected theme when the page is reloaded.
+
+2. Larger Circuit Workspace
+
+- Increase the available space for drawing circuits.
+- Make the circuit grid significantly larger.
+- Reduce the size of individual grid dots.
+- Arrange the dots in perfectly symmetrical and equally spaced rows and columns.
+- Keep the grid clean and precise, even when creating larger circuits.
+- Keep the existing components and tools in their current sidebar.
+
+3. Clean Circuit Display
+
+Make the circuit diagram look professional, organized, and easy to understand.
+
+- Display voltage readings only at their respective nodes.
+- Do not display unnecessary voltage labels along wires or around components.
+- Show resistor values clearly beside their respective resistors.
+- Show ammeter and voltmeter readings only where relevant.
+- Prevent labels from overlapping components, wires, or other readings.
+- Automatically position labels neatly when components are moved or rotated.
+
+4. Clear Current Flow Animation
+
+- Make current flow clearly visible through the circuit.
+- Use small, smoothly moving green dots or arrows in Dark Mode.
+- Make the current direction easy to identify.
+- Keep current-flow animation separate from voltage and component labels.
+- Show the current direction clearly on individual branches.
+- Adjust animation speed according to current magnitude.
+- Prevent current indicators from overlapping or making the circuit look messy.
+
+5. Preserve Existing Functionality
+
+- Keep all existing components, including DC voltage source, current source, resistors, switches, wires, ground, ammeter, and voltmeter.
+- Keep the existing circuit solver, nodal analysis, node voltage readings, branch current readings, and simulation results.
+- Ensure both themes work correctly with all existing buttons and tools.
+- Do not change the existing circuit calculations or electrical connections.
+
+Final Goal: Make the DC Circuit Simulator look modern, professional, spacious, and clean. The circuit should be the main focus, with clearly visible current flow and organized readings. Apply these improvements to the existing webpage only, without breaking or removing anything that already works.
+
+RESULT :
+    Successfully added Light Mode and Dark Mode with smooth theme switching. The dark theme now features a black background with small, symmetrical green grid dots. Expanded the circuit workspace and improved component spacing. Voltage, resistor, ammeter, and voltmeter readings are now cleaner and easier to understand. Current flow is clearly represented with separate animations, keeping the circuit organized and professional. All existing features and calculations remain functional.
