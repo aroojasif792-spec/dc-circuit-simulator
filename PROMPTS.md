@@ -176,3 +176,30 @@ Important: Do not change the circuit layout, component positions, or existing bu
 RESULT :
   
    WORKING CORRECTLY 
+
+## PROMPT 6 :   
+
+   Add Clear Current Flow Animation and Live Voltage/Current Labels
+
+Improve the DC Circuit Simulator with the following features:
+
+1. Moving Current Dots: Add animated dots on wires to represent the flow of electric current. Dots must move in the correct conventional current direction (from positive to negative through the external circuit).
+
+2. Current-Based Speed: Make animation speed proportional to current magnitude. Higher current = faster-moving dots. Lower current = slower-moving dots. Zero current = no movement.
+
+3. Live Voltage Labels (V): Display voltage values near each node or component. Update voltage labels automatically whenever the circuit changes or simulation runs.
+
+4. Live Current Labels (I): Display current values near each branch or component in amperes (A). Update them automatically when component values, connections, or switch positions change.
+
+5. Clear Animation: Make moving dots clearly visible, smooth, continuous, and easy to follow. Use directional movement so users can understand the actual current flow.
+
+6. Switch Functionality: When a switch is open, stop current animation in that disconnected branch and show zero current. When closed, resume the correct current flow.
+
+7. Real-Time Updates: Keep all voltage and current labels synchronized with the nodal analysis results. Do not display fake or random values.
+
+Important: Preserve all existing simulator features and UI. Do not break existing buttons, wiring, component movement, rotation, or circuit calculations. The animation must follow actual calculated current values and directions.
+
+RESULT :
+     Current flow animation was added successfully. Coloured moving dots clearly show the direction of current flow. Animation speed changes according to current magnitude, and live voltage and current labels update correctly. Open switches stop current flow, while closed switches allow animation to resume. All features work smoothly.
+
+
