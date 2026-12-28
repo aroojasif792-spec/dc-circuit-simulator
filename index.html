@@ -59,6 +59,10 @@ button:disabled{opacity:.45;cursor:default}
 .mk{fill:var(--card);stroke:var(--sel);stroke-width:2.5;pointer-events:none}
 text.mt{fill:var(--sel);font-weight:bold;font-size:12px;text-anchor:middle;pointer-events:none}
 .sw{stroke:var(--acc);stroke-width:3;fill:none;stroke-linecap:round}
+.dot{fill:#ff9500;stroke:#fff;stroke-width:1.2;pointer-events:none}
+text.il{fill:var(--acc);font-weight:bold;font-size:12px}
+text.vl2{fill:var(--mut);font-size:11.5px}
+.out.stale{opacity:.55}
 </style>
 </head>
 <body>
@@ -323,6 +327,8 @@ function symbol(c, sel) {
 
 function render() {
   idAll();
+  const fl = result ? (result.fl || (result.fl = computeFlows(result))) : null;   // signed current on every segment
+  const bk = {}; if (result) result.branches.forEach(b => { bk[b.k] = b; });
   let h = '';
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     for (const [dx, dy] of [[1, 0], [0, 1]]) {
@@ -336,6 +342,13 @@ function render() {
           const t = lbl(k) + ' ' + (c.type === 'R' ? eng(c.value, 'Ω') : c.type === 'V' ? eng(c.value, 'V') : (c.closed === false ? 'open' : 'closed'));
           h += dy ? `<text x="${X + 14}" y="${Y + S / 2 + 4}">${t}</text>`
                   : `<text x="${X + S / 2}" y="${Y - 16}" text-anchor="middle">${t}</text>`;
+          const bb = bk[k];
+          if (bb) {   // live current (A) and voltage for this part, straight from the solver
+            const f = (fl && fl[k]) || 0, ar = f === 0 ? '' : dy ? (f > 0 ? '↓ ' : '↑ ') : (f > 0 ? '→ ' : '← ');
+            const l1 = 'I = ' + ar + fmtA(Math.abs(bb.i)), l2 = 'V = ' + fmtV(Math.abs(bb.vd));
+            h += dy ? `<text class="il" x="${X + 14}" y="${Y + S / 2 + 18}">${l1}</text><text class="vl2" x="${X + 14}" y="${Y + S / 2 + 31}">${l2}</text>`
+                    : `<text class="il" x="${X + S / 2}" y="${Y + 20}" text-anchor="middle">${l1}</text><text class="vl2" x="${X + S / 2}" y="${Y + 33}" text-anchor="middle">${l2}</text>`;
+          }
         }
       } else {
         h += `<path class="guide" d="M${X} ${Y}L${X + dx * S} ${Y + dy * S}"/>`;
@@ -360,11 +373,15 @@ function render() {
   }
   if (ammeter && edges[ammeter]) {
     const [a, b] = ammeter.split('|'), [X1, Y1] = px(a), [X2, Y2] = px(b), hz = Y1 === Y2;
-    const mx = (X1 + X2) / 2 + (hz ? 0 : -26), my = (Y1 + Y2) / 2 + (hz ? 26 : 0);
+    const mx = (X1 + X2) / 2 + (hz ? 0 : -26), my = (Y1 + Y2) / 2 + (hz ? 50 : 0);
     h += `<circle class='mk' cx='${mx}' cy='${my}' r='10'/><text class='mt' x='${mx}' y='${my + 4}'>A</text>`;
   }
   probes.forEach((p, i) => { const [X, Y] = px(p); h += `<circle class='mk' cx='${X}' cy='${Y}' r='13' style='fill:none'/><text class='mt' x='${X + 19}' y='${Y + 19}'>${i ? '−' : '+'}</text>`; });
-  svg.innerHTML = h; renderInst();
+  dotMeta = [];   // moving current dots: only on segments that really carry current
+  if (fl) for (const k in fl) if (Math.abs(fl[k]) >= 1e-9) for (let j = 0; j < S / GAP; j++) { dotMeta.push({ k, j }); h += `<circle class='dot' r='3.4' cx='0' cy='0'/>`; }
+  svg.innerHTML = h;
+  dotEls = svg.querySelectorAll ? [...svg.querySelectorAll('.dot')] : [];
+  placeDots(); renderInst();
 }
 
 function renderPanel() {
@@ -393,7 +410,10 @@ function renderPanel() {
   $$('mov').onclick = () => { moving = sel; note('Click an empty grid segment to move ' + name + ' there.'); };
 }
 
-function invalidate() { result = null; errPts = new Set(); render(); syncUI(); }
+function invalidate() {
+  result = liveSolve(); errPts = new Set(); render(); syncUI();   // labels and dots follow every edit
+  const o = $$('out'); if (o && o.classList) o.classList.add('stale');   // the Result block refreshes on Run
+}
 
 // ===== INTERACTION =====
 document.getElementById('bar').addEventListener('click', e => {
@@ -435,6 +455,7 @@ svg.addEventListener('click', e => {
 
 document.getElementById('run').onclick = () => {
   const out = document.getElementById('out');
+  if (out.classList) out.classList.remove('stale');
   let errs;
   try { errs = validate(); } catch (e) { errs = [{ msg: 'The circuit could not be checked. Please check the wire connections.' }]; }
   errPts = new Set(errs.flatMap(e => e.pts || (e.pt ? [e.pt] : [])));
@@ -611,7 +632,67 @@ document.addEventListener('keydown', e => {
   else if (k === 'r' && !cm) rotateSel();
 });
 
-preset(); try { const s = localStorage.getItem('bench-auto'); if (s) restore(s); } catch (e) {} render(); applyView(); syncUI();
+// ===== CURRENT FLOW ANIMATION AND LIVE LABELS =====
+const GAP = 14, SPEED = 90;   // dot spacing (px) and speed (px/s) of the segment with the largest current
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let dotMeta = [], dotEls = [], phase = {}, lastT = 0;
+const fmtA = i => (Math.abs(i) < 1e-9 ? '0 A' : eng(i, 'A'));
+const fmtV = v => (Math.abs(v) < 1e-9 ? '0 V' : eng(v, 'V'));
+function liveSolve() {   // silent solve after every edit; null while the circuit has errors
+  try {
+    if (validate().length) return null;
+    const r = solve();
+    return r.nodes.every(n => isFinite(n.v)) && r.branches.every(b => isFinite(b.i)) ? r : null;
+  } catch (e) { return null; }
+}
+// Signed current on every segment, positive when it flows from the segment's first point to its second.
+function computeFlows(r) {
+  const fl = {}, inj = {};
+  const add = (p, v) => { inj[p] = (inj[p] || 0) + v; };
+  r.branches.forEach(b => {
+    const c = edges[b.k]; if (!c) return;
+    const [a, z] = b.k.split('|');
+    const f = c.type === 'V' ? (c.flip ? b.i : -b.i) : b.i;   // inside a source, current runs from - to +
+    fl[b.k] = f; add(a, -f); add(z, f);
+  });
+  const adj = {};
+  Object.keys(edges).filter(k => edges[k].type === 'wire').forEach(k => { const [a, z] = k.split('|'); (adj[a] = adj[a] || []).push([z, k]); (adj[z] = adj[z] || []).push([a, k]); });
+  const seen = new Set();
+  Object.keys(adj).forEach(root => {   // wire currents from KCL on a spanning tree of each wire network
+    if (seen.has(root)) return;
+    const order = [root], par = { [root]: null }; seen.add(root);
+    for (let i = 0; i < order.length; i++) for (const [q, k] of adj[order[i]]) if (!seen.has(q)) { seen.add(q); par[q] = [order[i], k]; order.push(q); }
+    let sum = 0; order.forEach(p => { sum += inj[p] || 0; });
+    const g = order.find(p => grounds.has(p));
+    if (g && Math.abs(sum) > 1e-12) inj[g] = (inj[g] || 0) - sum;   // the rest leaves through the ground symbol
+    const tot = {};
+    for (let i = order.length - 1; i >= 0; i--) {
+      const p = order[i]; tot[p] = (tot[p] || 0) + (inj[p] || 0);
+      if (par[p]) { const [q, k] = par[p]; tot[q] = (tot[q] || 0) + tot[p]; fl[k] = k.split('|')[0] === p ? tot[p] : -tot[p]; }
+    }
+  });
+  for (const k in fl) if (Math.abs(fl[k]) < 1e-9) fl[k] = 0;
+  return fl;
+}
+function placeDots() {
+  dotMeta.forEach((m, i) => {
+    const el = dotEls[i]; if (!el) return;
+    const [a, b] = m.k.split('|'), [X1, Y1] = px(a), [X2, Y2] = px(b);
+    const t = ((((phase[m.k] || 0) + m.j * GAP) % S) + S) % S / S;
+    el.setAttribute('cx', X1 + (X2 - X1) * t); el.setAttribute('cy', Y1 + (Y2 - Y1) * t);
+  });
+}
+function stepAnim(dt) {   // dot speed is proportional to |current|; zero current = no dots, no movement
+  const fl = result && result.fl; if (!fl || calm) return;
+  const m = Math.max(...Object.values(fl).map(Math.abs));
+  if (!(m >= 1e-9)) return;
+  for (const k in fl) if (Math.abs(fl[k]) >= 1e-9) phase[k] = ((phase[k] || 0) + Math.sign(fl[k]) * SPEED * (Math.abs(fl[k]) / m) * dt) % S;
+  placeDots();
+}
+function loop(t) { const dt = Math.min(0.05, (t - lastT) / 1000) || 0; lastT = t; stepAnim(dt); requestAnimationFrame(loop); }
+
+preset(); try { const s = localStorage.getItem('bench-auto'); if (s) restore(s); } catch (e) {} result = liveSolve(); render(); applyView(); syncUI();
+if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loop);
 </script>
 </body>
 </html>
