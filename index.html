@@ -23,7 +23,7 @@ button[aria-pressed="true"]{border-color:var(--sel);box-shadow:inset 0 0 0 1px v
 button.run{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:bold;margin-left:auto}
 button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
 .board{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
-svg{display:block;width:100%;min-width:520px;height:auto;touch-action:none}
+.board svg{display:block;width:100%;min-width:520px;height:auto;touch-action:none}
 .w{stroke:var(--wire);stroke-width:3;fill:none;stroke-linecap:round}
 .r{stroke:var(--res);stroke-width:3;fill:none;stroke-linejoin:round}
 .v{stroke:var(--src);stroke-width:3;fill:none}
@@ -118,17 +118,17 @@ text.il{fill:var(--curr)}
 .qscore{margin-top:10px;font-weight:bold;font-size:1.1rem}
 /* ---- three-section layout: workspace | components | readings ---- */
 main{max-width:1500px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(290px,370px);gap:16px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 215px minmax(290px,370px);gap:16px;align-items:start}
 .col{min-width:0}
 .work{grid-column:1;grid-row:1}
 .comps{grid-column:2;grid-row:1}
 .reads{grid-column:3;grid-row:1}
 h2.sec{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
 .comps .bar{flex-direction:column;align-items:stretch;gap:6px}
-.comps .bar button{justify-content:flex-start;width:100%}
+.comps .bar button{justify-content:flex-start;width:100%;text-align:left}
 .runrow{margin-bottom:10px}
 .reads .run{width:100%;justify-content:center;margin-left:0}
-@media (max-width:1099px){.layout{grid-template-columns:200px minmax(0,1fr)}.work{grid-column:1/-1;grid-row:1}.comps{grid-column:1;grid-row:2}.reads{grid-column:2;grid-row:2}}
+@media (max-width:1099px){.layout{grid-template-columns:215px minmax(0,1fr)}.work{grid-column:1/-1;grid-row:1}.comps{grid-column:1;grid-row:2}.reads{grid-column:2;grid-row:2}}
 @media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.work,.comps,.reads{grid-column:1;grid-row:auto}.comps .bar{flex-direction:row;flex-wrap:wrap}.comps .bar button{width:auto}}
 @media (max-width:640px){body{padding:10px}h1{font-size:1.25rem}.bar{padding:6px}button{padding:6px 9px;font-size:.84rem}.ic{width:16px;height:16px}.qrow input{width:6em}.legend{font-size:.78rem}}
 </style>
@@ -142,8 +142,8 @@ h2.sec{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(-
 <section class="col comps" aria-labelledby="h-comp"><h2 class="sec" id="h-comp">Components</h2>
 <div class="bar" id="bar">
  <button data-tool="select" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l13 9-6 1.5L9 20z"/></svg>Select</button>
- <button data-tool="V" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12h7M15 12h7M9 5v14M15 8v8"/></svg>V Source</button>
- <button data-tool="I" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M2 12h3M19 12h3M8.5 12h7M13 9l3 3-3 3"/></svg>I Source</button>
+ <button data-tool="V" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12h7M15 12h7M9 5v14M15 8v8"/></svg>DC Voltage Source</button>
+ <button data-tool="I" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M2 12h3M19 12h3M8.5 12h7M13 9l3 3-3 3"/></svg>Current Source</button>
  <button data-tool="R" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12h4l2-5 4 10 4-10 2 5h4"/></svg>Resistor</button>
  <button data-tool="S" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M2 16h5M17 16h5M7 16l9-7"/><circle cx="7" cy="16" r="1.2"/><circle cx="17" cy="16" r="1.2"/></svg>Switch</button>
  <button data-tool="wire" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M5 18l5-5h5l4-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg>Wire</button>
