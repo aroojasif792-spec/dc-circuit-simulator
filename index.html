@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Circuit Bench</title>
+<title>DC Circuit Simulator</title>
+<meta name="claude:search" content="A browser-based DC circuit simulator. Place voltage and current sources, resistors, switches and ground on a grid, wire them together and press Run to see node voltages, branch currents and power, with animated current flow, an ammeter, a voltmeter and a practice mode that checks a student's answers. Laid out as a schematic workspace, a components list and a readings panel.">
 <style>
 :root{--bg:#f3f5f2;--fg:#1c2421;--mut:#5f6b66;--card:#fff;--line:#cfd6d1;--grid:#aab5ae;--wire:#1c2421;--res:#9a5b00;--src:#b3261e;--acc:#0b6b57;--accfg:#fff;--sel:#1d6fd6;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -115,14 +116,30 @@ text.il{fill:var(--curr)}
 .qbad{color:var(--src);font-weight:bold}
 .qact{display:flex;gap:8px;margin-top:12px}
 .qscore{margin-top:10px;font-weight:bold;font-size:1.1rem}
+/* ---- three-section layout: workspace | components | readings ---- */
+main{max-width:1500px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(290px,370px);gap:16px;align-items:start}
+.col{min-width:0}
+.work{grid-column:1;grid-row:1}
+.comps{grid-column:2;grid-row:1}
+.reads{grid-column:3;grid-row:1}
+h2.sec{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.comps .bar{flex-direction:column;align-items:stretch;gap:6px}
+.comps .bar button{justify-content:flex-start;width:100%}
+.runrow{margin-bottom:10px}
+.reads .run{width:100%;justify-content:center;margin-left:0}
+@media (max-width:1099px){.layout{grid-template-columns:200px minmax(0,1fr)}.work{grid-column:1/-1;grid-row:1}.comps{grid-column:1;grid-row:2}.reads{grid-column:2;grid-row:2}}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.work,.comps,.reads{grid-column:1;grid-row:auto}.comps .bar{flex-direction:row;flex-wrap:wrap}.comps .bar button{width:auto}}
 @media (max-width:640px){body{padding:10px}h1{font-size:1.25rem}.bar{padding:6px}button{padding:6px 9px;font-size:.84rem}.ic{width:16px;height:16px}.qrow input{width:6em}.legend{font-size:.78rem}}
 </style>
 </head>
 <body>
 <main>
-<h1><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 4 10 4-10 2 5h4"/></svg>Circuit Bench</h1>
+<h1><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 4 10 4-10 2 5h4"/></svg>DC Circuit Simulator</h1>
 <p class="sub">Pick a part, click a grid segment to place it, then press Run.</p>
 <p class="legend"><span><i style="background:var(--volt)"></i>Voltage</span><span><i style="background:var(--curr)"></i>Current</span><span><i style="background:var(--gnd)"></i>Ground</span><span><i style="background:var(--sel)"></i>Selected</span></p>
+<div class="layout">
+<section class="col comps" aria-labelledby="h-comp"><h2 class="sec" id="h-comp">Components</h2>
 <div class="bar" id="bar">
  <button data-tool="select" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l13 9-6 1.5L9 20z"/></svg>Select</button>
  <button data-tool="V" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12h7M15 12h7M9 5v14M15 8v8"/></svg>V Source</button>
@@ -134,8 +151,9 @@ text.il{fill:var(--curr)}
  <button data-tool="A" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 16L12 7l3.5 9M9.8 13h4.4"/></svg>Ammeter</button>
  <button data-tool="VM" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l4 9 4-9"/></svg>Voltmeter</button>
  <button data-tool="erase" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>Erase</button>
- <button class="run" id="run"><svg class="ic" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 4l13 8-13 8z"/></svg>Run</button>
 </div>
+</section>
+<section class="col work" aria-labelledby="h-work"><h2 class="sec" id="h-work">Circuit Workspace</h2>
 <div class="bar" id="bar2">
  <button id="undo">Undo</button><button id="redo">Redo</button>
  <button id="save">Save</button><button id="load">Load</button><button id="reload">Reload</button>
@@ -151,10 +169,15 @@ text.il{fill:var(--curr)}
 </div>
 <div class="board"><svg id="svg" role="img" aria-label="Circuit grid"></svg></div>
 <div class="panel" id="panel">Select a part to edit its value.</div>
+<p class="hint">Source: the long plate is the + terminal. Ground: click a grid point to place it. To move it, use Select, click the ground, then click another point. Resistor currents are positive when flowing left to right or top to bottom.</p>
+</section>
+<section class="col reads" aria-labelledby="h-read"><h2 class="sec" id="h-read">Readings</h2>
+<div class="runrow"><button class="run" id="run"><svg class="ic" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 4l13 8-13 8z"/></svg>Run</button></div>
 <div class="inst" id="inst"></div>
 <div class="quiz" id="quiz" hidden></div>
 <div class="out" id="out">Press Run to solve the circuit.</div>
-<p class="hint">Source: the long plate is the + terminal. Ground: click a grid point to place it. To move it, use Select, click the ground, then click another point. Resistor currents are positive when flowing left to right or top to bottom.</p>
+</section>
+</div>
 </main>
 <script>
 // ===== MODEL =====

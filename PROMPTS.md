@@ -262,3 +262,30 @@ Final goal: Make the simulator look like a professional electrical engineering s
 RESULT :
 
 Successfully added the DC Current Source with working controls and circuit calculations. Check My Answer mode now compares student answers and displays scores with clear feedback. The visual design has also been improved with clearer symbols, labels, colours, and an organized layout. All existing features continue to work properly.
+
+## PROMPT 8 :
+
+Prompt: Rename and Rearrange the Webpage Layout
+
+Update my existing website with the following changes:
+
+1. Rename the Website: Change the website name everywhere from "Circuit Bench" to "DC Circuit Simulator", including the page title, header, and browser tab.
+
+2. Arrange the Layout Side by Side: Reorganize the existing webpage into three sections displayed horizontally:
+   
+   - Left Side – Circuit Workspace: Display the circuit editor where users create and connect their circuits.
+   - Middle – Components Panel: Display all the components I have already added, such as resistors, voltage sources, switches, ground, and other available components.
+   - Right Side – Readings Panel: Display all existing readings, including voltage, current, node voltages, branch currents, and simulation results.
+
+3. Important Design Requirements:
+   
+   - Keep all three sections aligned side by side.
+   - Give each section a clear heading and properly organized space.
+   - Make the circuit workspace the main focus and provide enough width for circuit creation.
+   - Keep the existing colors, styling, buttons, features, and functionality unchanged.
+   - Make the layout responsive so it also adjusts properly on smaller screens.
+
+IMPORTANT: Everything is already designed and functional. Do not rebuild, redesign, remove, or replace anything. Only rename the website and rearrange the existing sections into a clean, organized, side-by-side layout. Preserve all existing JavaScript functionality and component interactions.
+
+RESULT :
+      ADDED SUCCESSFULLY 
