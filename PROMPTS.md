@@ -157,3 +157,20 @@ I tested every single button and feature of the DC Circuit Simulator. All button
 Final Status:
               
                All features tested and working successfully.
+
+
+               Fix the node voltage calculation in my DC Circuit Simulator.
+## PROMPT 5 :
+When the switch is OPEN, the circuit should behave correctly:
+
+1. The node connected to the 12 V voltage source should show 12 V.
+2. The other node (after R1) should show 0 V.
+3. The voltage drop across R1 should be 12 V, while R2 should have 0 V.
+4. Do not display extremely small floating-point values such as "1.2e-10 V". Display them as "0 V" when they are effectively zero.
+5. Make sure the nodal analysis solver correctly handles open switches and disconnected circuit sections.
+
+Important: Do not change the circuit layout, component positions, or existing button functionality. Only fix the simulation calculations and voltage display.
+
+RESULT :
+  
+   WORKING CORRECTLY 
