@@ -159,8 +159,10 @@ Final Status:
                All features tested and working successfully.
 
 
-               Fix the node voltage calculation in my DC Circuit Simulator.
 ## PROMPT 5 :
+
+Fix the node voltage calculation in my DC Circuit Simulator.
+
 When the switch is OPEN, the circuit should behave correctly:
 
 1. The node connected to the 12 V voltage source should show 12 V.
