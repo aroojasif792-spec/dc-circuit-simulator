@@ -205,7 +205,7 @@ RESULT :
 
 ## PROMPT 7 :
 
-Prompt: Current Source + Check My Answer Mode + Visual Design Improvements
+ Current Source + Check My Answer Mode + Visual Design Improvements
 
 Upgrade my existing DC Circuit Simulator with the following features. Keep all existing functionality working correctly.
 
@@ -265,7 +265,7 @@ Successfully added the DC Current Source with working controls and circuit calcu
 
 ## PROMPT 8 :
 
-Prompt: Rename and Rearrange the Webpage Layout
+ Rename and Rearrange the Webpage Layout
 
 Update my existing website with the following changes:
 
@@ -289,3 +289,4 @@ IMPORTANT: Everything is already designed and functional. Do not rebuild, redesi
 
 RESULT :
       ADDED SUCCESSFULLY 
+
